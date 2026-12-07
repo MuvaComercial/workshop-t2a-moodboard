@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORKSHOP T2A · Moodboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style>
+:root{--bg:#141414;--panel:#1e1e1e;--line:#333;--txt:#e8e8e8;--mut:#8a8a8a;--acc:#a3e635;--cw:150px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#141414f2;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font:700 20px/1.25 "Cascadia Code",Consolas,monospace;margin:0}h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:12px;margin-top:3px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:12px}
+.btn.acc{background:var(--acc);color:#111;font-weight:700;border-color:var(--acc)}
+.zoom{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.zoom input{accent-color:var(--acc);width:110px}
+.board{display:flex;gap:28px;padding:16px;overflow-x:auto;align-items:flex-start;min-height:calc(100vh - 70px)}
+.col{flex:none;width:calc(var(--cw) * 4 + 3 * 8px + 24px);background:#1a1a1a;border:1px solid var(--line);border-radius:8px;padding:12px}
+.col h2{font:700 15px/1.2 "Cascadia Code",Consolas,monospace;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;letter-spacing:.04em}
+.col h2 .n{color:var(--mut);font-weight:400;font-size:12px}
+.col h2 .h{cursor:grab;color:var(--mut);font-size:16px;user-select:none;padding:0 2px}.col h2 .h:hover{color:var(--acc)}
+.col.sortable-ghost{opacity:.35}
+.col h2 .t{outline:none;border-radius:3px}.col h2 .t:focus{background:#333;padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(4,var(--cw));gap:8px;min-height:120px;align-content:start;border-radius:6px}
+.grid:empty{border:2px dashed #444}
+.card{width:var(--cw)}
+.th{position:relative;width:var(--cw);height:var(--cw);border-radius:5px;overflow:hidden;background:#222;cursor:grab}
+.th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.th .play{position:absolute;right:6px;bottom:6px;background:#000b;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}
+.lbl{font:11px/1.3 "Cascadia Code",Consolas,monospace;color:#adb5bd;margin-top:4px;word-break:break-all;user-select:text;cursor:text}
+.sortable-ghost{opacity:.3}.sortable-chosen .th{outline:2px solid var(--acc)}
+.th .sel{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#000a;border:2px solid #fff;color:transparent;font:800 13px/18px system-ui;text-align:center;cursor:pointer;opacity:0;transition:opacity .12s}
+.th:hover .sel,.card.on .sel,body.selmode .sel{opacity:1}.card.on .sel{background:var(--acc);border-color:var(--acc);color:#111}
+.card.on .th{outline:3px solid var(--acc);outline-offset:-3px}
+.col h2 .del{margin-left:auto;cursor:pointer;color:var(--mut);font-size:16px;padding:0 4px;user-select:none}.col h2 .del:hover{color:#f87171}
+body.pan,body.pan *{cursor:grab!important;user-select:none!important}body.pan.grabbing,body.pan.grabbing *{cursor:grabbing!important}
+.btn.red{background:#7f1d1d;border-color:#b91c1c;color:#fff;font-weight:700}
+.lb{position:fixed;inset:0;z-index:50;background:#000e;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.lb img,.lb video{max-width:88vw;max-height:80vh;border-radius:6px;background:#000}
+.lb .cap{color:#cfcfcf;font:12px "Cascadia Code",Consolas,monospace;user-select:text;text-align:center;padding:0 16px}
+.lb .x{position:absolute;top:14px;right:20px;font-size:28px;cursor:pointer;color:#eee}
+.lb .ar{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;user-select:none}
+.lb .ar.l{left:14px}.lb .ar.r{right:14px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--acc);color:#111;font-weight:700;padding:8px 14px;border-radius:6px;display:none;z-index:60}
+footer{color:var(--mut);font-size:12px;padding:0 16px 24px}
+@media(max-width:600px){:root{--cw:76px}.zoom input{width:80px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>WORKSHOP T2A · AGENTES DE IA NO AUDIOVISUAL · MANHÃ DE NATAL <span>/ MOODBOARD</span></h1>
+  <div class="sub" id="sub">carregando…</div></div>
+  <div class="tools">
+    <span class="zoom">− <input type="range" id="zoom" min="70" max="320" step="10" value="150"> +</span>
+    <button class="btn acc" id="addcol">+ Nova coluna</button>
+    <button class="btn red" id="delsel" style="display:none">Excluir selecionadas</button>
+    <button class="btn" id="undo" style="display:none">Desfazer</button>
+    <button class="btn" id="reset">Voltar ao original</button>
+  </div>
+</header>
+<div class="board" id="board"></div>
+<footer>Arraste a foto para mudar a ordem ou levar para outra coluna: as outras se reorganizam sozinhas. Clique na foto para ver grande (vídeo toca sozinho; ← → navega na coluna; Esc fecha). O nome do arquivo pode ser selecionado e copiado. Para excluir: clique no ✓ do canto da foto (ou Ctrl+clique) para marcar uma ou várias refs e aperte Delete ou "Excluir selecionadas"; o × no título exclui a coluna inteira; "Desfazer" (Ctrl+Z) volta. Segure ESPAÇO e arraste para andar pela cena. Com várias refs marcadas, arrastar uma leva todas juntas; clicar fora das refs desmarca. Para mover uma coluna inteira, arraste pelo ⠿ ao lado do título: as outras se reorganizam sozinhas. Clique no título da coluna para renomear. As mudanças ficam salvas neste navegador.</footer>
+<div class="lb" id="lb"><span class="x" id="lbx">×</span><span class="ar l" id="lbl">‹</span><span class="ar r" id="lbr">›</span><img id="lbimg" alt=""><video id="lbvid" controls loop playsinline></video><div class="cap" id="lbcap"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY = "workshop_t2a_moodboard_v1";
+let DATA = null, state = null;
+const $ = (id) => document.getElementById(id);
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+function fresh() { return { cols: DATA.map((c, i) => ({ id: "c" + i, title: c.title, origem: c.title, refs: c.refs.map((r) => r.t) })), deleted: [], deletedCols: [] }; }
+const sel = new Set(), undoStack = []; let grupoDrag = null;
+function snap() { undoStack.push(JSON.stringify(state)); if (undoStack.length > 30) undoStack.shift(); $("undo").style.display = "inline-block"; }
+function updSel() { $("delsel").style.display = sel.size ? "inline-block" : "none"; $("delsel").textContent = `Excluir selecionadas (${sel.size})`;
+  document.body.classList.toggle("selmode", sel.size > 0); document.querySelectorAll(".card").forEach((d) => d.classList.toggle("on", sel.has(d.dataset.k))); }
+function delSelected() { if (!sel.size) return; snap(); state.deleted = (state.deleted || []).concat([...sel]);
+  state.cols.forEach((c) => c.refs = c.refs.filter((k) => !sel.has(k))); const n = sel.size; sel.clear(); save(); render(); updSel(); toast(`${n} ref(s) excluída(s) · Desfazer volta`); }
+const REF = {};
+function render() {
+  const b = $("board");
+  b.innerHTML = state.cols.map((c) => `<section class="col" data-id="${c.id}">
+    <h2><span class="h" title="arraste para mover a coluna">⠿</span><span class="t" contenteditable="true" spellcheck="false">${esc(c.title)}</span><span class="n">${c.refs.length}</span><span class="del" title="excluir esta coluna">×</span></h2>
+    <div class="grid">${c.refs.map((k) => { const r = REF[k]; if (!r) return "";
+      return `<div class="card" data-k="${esc(k)}"><div class="th"><span class="sel" title="selecionar">✓</span><img loading="lazy" src="${esc(r.t)}" alt="">${r.v ? '<span class="play">▶ vídeo</span>' : ""}</div><div class="lbl">${esc(r.label)}</div></div>`; }).join("")}</div></section>`).join("");
+  const tot = state.cols.reduce((a, c) => a + c.refs.length, 0);
+  $("sub").textContent = `${state.cols.length} colunas · ${tot} refs`;
+  b.querySelectorAll(".grid").forEach((g) => new Sortable(g, {
+    group: "mb", animation: 150, handle: ".th", ghostClass: "sortable-ghost",
+    onStart(evt) { grupoDrag = sel.has(evt.item.dataset.k) && sel.size > 1
+        ? [...document.querySelectorAll(".card")].filter((d) => sel.has(d.dataset.k)) : null;
+      if (grupoDrag) grupoDrag.forEach((d) => { if (d !== evt.item) d.style.opacity = ".35"; }); },
+    onEnd(evt) {
+      if (grupoDrag) {                       // várias selecionadas: todas vão juntas, na ordem em que estavam
+        const i = grupoDrag.indexOf(evt.item); let ant = evt.item;
+        grupoDrag.slice(0, i).reverse().forEach((d) => { ant.before(d); ant = d; });
+        ant = evt.item; grupoDrag.slice(i + 1).forEach((d) => { ant.after(d); ant = d; });
+        grupoDrag.forEach((d) => d.style.opacity = ""); toast(`${grupoDrag.length} refs movidas juntas`); grupoDrag = null;
+      }
+      sync(); } }));
+  new Sortable(b, { animation: 180, handle: ".h", draggable: ".col", ghostClass: "sortable-ghost",
+    onEnd() { const ord = [...b.querySelectorAll(":scope > .col")].map((s) => s.dataset.id);
+      state.cols.sort((a, c) => ord.indexOf(a.id) - ord.indexOf(c.id)); save(); } });
+  b.querySelectorAll(".col h2 .t").forEach((t) => {
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+    t.addEventListener("blur", () => { const id = t.closest(".col").dataset.id; const c = state.cols.find((x) => x.id === id);
+      const v = t.textContent.trim().toUpperCase(); if (c && v && v !== c.title) { c.origem = c.origem || c.title; c.title = v; save(); toast("coluna renomeada"); } t.textContent = c.title; });
+  });
+}
+function sync() {
+  document.querySelectorAll(".col").forEach((s) => { const c = state.cols.find((x) => x.id === s.dataset.id);
+    c.refs = [...s.querySelectorAll(".card")].map((d) => d.dataset.k); s.querySelector(".n").textContent = c.refs.length; });
+  save();
+}
+$("addcol").onclick = () => { const n = (prompt("Nome da nova coluna:") || "").trim().toUpperCase(); if (!n) return;
+  state.cols.push({ id: "n" + Date.now(), title: n, refs: [] }); save(); render();
+  $("board").scrollTo({ left: $("board").scrollWidth, behavior: "smooth" }); toast("coluna criada · arraste as refs para ela"); };
+$("reset").onclick = () => { if (!confirm("Voltar à ordem e às colunas originais? As mudanças deste navegador serão perdidas.")) return; state = fresh(); save(); render(); };
+const Z = $("zoom"); const setZ = (v) => document.documentElement.style.setProperty("--cw", v + "px");
+try { const z = localStorage.getItem(KEY + "_z"); if (z) Z.value = z; } catch (e) {}
+setZ(Z.value); Z.oninput = () => { setZ(Z.value); try { localStorage.setItem(KEY + "_z", Z.value); } catch (e) {} };
+// zoom da viewport: Ctrl+scroll no mouse e pinça no trackpad (o navegador manda ctrlKey no gesto)
+const nudgeZ = (d) => { const v = Math.min(+Z.max, Math.max(+Z.min, +Z.value + d)); if (v != Z.value) { Z.value = v; Z.oninput(); } };
+window.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); nudgeZ(e.deltaY < 0 ? 10 : -10); }, { passive: false });
+document.addEventListener("keydown", (e) => { if (!(e.ctrlKey || e.metaKey)) return; if (e.key === "+" || e.key === "=") { e.preventDefault(); nudgeZ(10); } else if (e.key === "-") { e.preventDefault(); nudgeZ(-10); } });
+// lightbox
+let lst = [], idx = 0;
+function show() { const r = REF[lst[idx]]; const img = $("lbimg"), vid = $("lbvid");
+  vid.pause(); img.style.display = vid.style.display = "none";
+  if (r.v) { vid.src = r.v; vid.style.display = "block"; vid.play().catch(() => {}); } else { img.src = r.f || r.t; img.style.display = "block"; }
+  $("lbcap").textContent = `${idx + 1} / ${lst.length} · ${r.label}`; }
+function openLB(k) { const s = state.cols.find((c) => c.refs.includes(k)); lst = s.refs; idx = lst.indexOf(k); $("lb").style.display = "flex"; show(); }
+function closeLB() { $("lb").style.display = "none"; const v = $("lbvid"); v.pause(); v.removeAttribute("src"); v.load(); }
+const step = (d) => { idx = (idx + d + lst.length) % lst.length; show(); };
+let down = null;
+$("board").addEventListener("click", (e) => {
+  const d = e.target.closest(".del"); if (d) { const id = d.closest(".col").dataset.id; const c = state.cols.find((x) => x.id === id);
+    if (!confirm(`Excluir a coluna ${c.title} e as ${c.refs.length} refs dela?`)) return;
+    snap(); state.deleted = (state.deleted || []).concat(c.refs); state.deletedCols = (state.deletedCols || []).concat([c.origem || c.title]); state.cols = state.cols.filter((x) => x.id !== id); save(); render(); updSel(); toast("coluna excluída · Desfazer volta"); return; }
+  const s = e.target.closest(".sel"); if (s) { const k = s.closest(".card").dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); updSel(); } });
+$("board").addEventListener("pointerdown", (e) => { if (e.target.closest(".sel")) { down = null; return; }
+  if ((e.ctrlKey || e.metaKey || sel.size) && e.target.closest(".th")) { down = { sel: true, x: e.clientX, y: e.clientY, k: e.target.closest(".card").dataset.k }; return; }
+  const th = e.target.closest(".th"); down = th ? { x: e.clientX, y: e.clientY, k: th.parentElement.dataset.k } : null; });
+$("board").addEventListener("pointerup", (e) => { if (!down) return; const moveu = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6; const k = down.k, m = down.sel; down = null;
+  if (moveu) return; if (m) { sel.has(k) ? sel.delete(k) : sel.add(k); updSel(); } else openLB(k); });
+$("lb").onclick = (e) => { if (e.target.id === "lb") closeLB(); };
+$("lbx").onclick = closeLB; $("lbl").onclick = (e) => { e.stopPropagation(); step(-1); }; $("lbr").onclick = (e) => { e.stopPropagation(); step(1); };
+$("delsel").onclick = delSelected;
+// clique fora das refs (fundo, área entre colunas, cabeçalho) desmarca tudo
+document.addEventListener("pointerdown", (e) => { if (!sel.size || spaceDown || e.button !== 0) return;
+  if (e.target.closest(".card, .tools, #lb, .toast")) return; sel.clear(); updSel(); });
+$("undo").onclick = () => { if (!undoStack.length) return; state = JSON.parse(undoStack.pop()); save(); render(); sel.clear(); updSel();
+  if (!undoStack.length) $("undo").style.display = "none"; toast("desfeito"); };
+document.addEventListener("keydown", (e) => {
+  if ($("lb").style.display !== "flex") {
+    if (e.target.isContentEditable) return;
+    if ((e.key === "Delete" || e.key === "Backspace") && sel.size) { e.preventDefault(); delSelected(); }
+    else if (e.key === "Escape" && sel.size) { sel.clear(); updSel(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undo").click(); }
+    return; }
+  if (e.key === "Escape") closeLB(); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1); });
+// ESPAÇO + arrastar = PAN (anda pela cena, horizontal e vertical), sem mexer nas refs
+let spaceDown = false, panning = null;
+const editing = (t) => t && (t.isContentEditable || /INPUT|TEXTAREA/.test(t.tagName));
+document.addEventListener("keydown", (e) => { if (e.code !== "Space" || editing(e.target) || $("lb").style.display === "flex") return;
+  e.preventDefault(); if (!spaceDown) { spaceDown = true; document.body.classList.add("pan"); } }, true);
+document.addEventListener("keyup", (e) => { if (e.code !== "Space") return; spaceDown = false; panning = null; document.body.classList.remove("pan", "grabbing"); }, true);
+window.addEventListener("blur", () => { spaceDown = false; panning = null; document.body.classList.remove("pan", "grabbing"); });
+document.addEventListener("pointerdown", (e) => { if (!spaceDown) return; e.preventDefault(); e.stopPropagation(); down = null;
+  panning = { x: e.clientX, y: e.clientY, sl: $("board").scrollLeft, st: window.scrollY }; document.body.classList.add("grabbing"); }, true);
+document.addEventListener("pointermove", (e) => { if (!panning) return; e.preventDefault();
+  $("board").scrollLeft = panning.sl - (e.clientX - panning.x); window.scrollTo(0, panning.st - (e.clientY - panning.y)); }, true);
+document.addEventListener("pointerup", (e) => { if (!panning) return; e.stopPropagation(); panning = null; document.body.classList.remove("grabbing"); }, true);
+document.addEventListener("mousedown", (e) => { if (spaceDown) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("dragstart", (e) => { if (spaceDown) e.preventDefault(); }, true);
+fetch("data.json?v=" + Date.now()).then((r) => r.json()).then((d) => {
+  DATA = d; DATA.forEach((c) => c.refs.forEach((r) => REF[r.t] = r));
+  try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+  if (!state || !Array.isArray(state.cols)) state = fresh();
+  const known = new Set(state.cols.flatMap((c) => c.refs).concat(state.deleted || []));            // refs novas do servidor entram na coluna de origem
+  // refs novas da atualização: vão para a coluna de mesmo nome; se a coluna é nova, ela aparece no fim
+  fresh().cols.forEach((fc, i) => { const novas = fc.refs.filter((k) => !known.has(k)); if (!novas.length) return;
+    let alvo = state.cols.find((c) => c.title === fc.title || c.origem === fc.title);
+    if (!alvo) { if ((state.deletedCols || []).includes(fc.title)) return; alvo = { id: "u" + i + "_" + Date.now(), title: fc.title, origem: fc.title, refs: [] }; state.cols.unshift(alvo); }
+    alvo.refs.push(...novas); });
+  state.cols.forEach((c) => c.refs = c.refs.filter((k) => REF[k]));
+  render(); updSel();
+}).catch(() => $("sub").textContent = "erro ao carregar os dados");
+</script>
+</body>
+</html>
